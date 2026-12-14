@@ -45,6 +45,17 @@ test('CRUD de productos con control de rol', async () => {
   assert.equal((await pedir('GET', `/productos/${nuevoId}`, { token: cliente.access })).estado, 404);
 });
 
+test('busca productos por nombre o marca', async () => {
+  let t = cliente.access;
+  let porMarca = await pedir('GET', '/productos?buscar=del valle', { token: t });
+  assert.deepEqual(porMarca.datos.resultados.map((p) => p.id), [231, 232]);
+  assert.equal(porMarca.datos.total_paginas, 1);
+  assert.equal((await pedir('GET', '/productos?buscar=leche', { token: t })).datos.resultados[0].id, 610);
+  let comodin = await pedir('GET', '/productos?buscar=%25', { token: t });
+  assert.equal(comodin.datos.total, 0);
+  assert.equal(comodin.datos.total_paginas, 0);
+});
+
 test('valida los datos de entrada', async () => {
   let malo = await pedir('POST', '/productos', { token: gerencia.access, cuerpo: { nombre: '' } });
   assert.equal(malo.estado, 400);
