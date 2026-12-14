@@ -50,15 +50,16 @@ function rutasCatalogo(db) {
       parametros.push(entero(Number(req.query.categoria), 'categoria'));
     }
     if (req.query.buscar) {
-      condiciones.push('nombre LIKE ?');
-      parametros.push(`%${req.query.buscar}%`);
+      let texto = String(req.query.buscar).trim().replace(/[\\%_]/g, (c) => '\\' + c);
+      condiciones.push("(nombre LIKE ? ESCAPE '\\' OR marca LIKE ? ESCAPE '\\')");
+      parametros.push(`%${texto}%`, `%${texto}%`);
     }
     let pagina = req.query.pagina ? entero(Number(req.query.pagina), 'pagina') : 1;
     let donde = condiciones.join(' AND ');
     let total = db.prepare(`SELECT COUNT(*) AS n FROM productos WHERE ${donde}`).get(...parametros).n;
     let filas = db.prepare(`SELECT * FROM productos WHERE ${donde} ORDER BY id LIMIT 10 OFFSET ?`)
       .all(...parametros, (pagina - 1) * 10);
-    res.json({ total, pagina, resultados: filas.map(publico) });
+    res.json({ total, pagina, total_paginas: Math.ceil(total / 10), resultados: filas.map(publico) });
   });
 
   router.get('/productos/:id', (req, res) => {
