@@ -1,0 +1,21 @@
+{
+  "name": "api-abarrotera-anahuac",
+  "version": "1.0.0",
+  "description": "Servicio web REST de pedidos",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/api.test.js"
+  },
+  "author": "",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "swagger-ui-express": "^5.0.1"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}
