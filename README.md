@@ -13,6 +13,22 @@ npm start
 
 Documentación interactiva: http://localhost:3000/docs
 
+## Estructura
+
+```
+src/
+  server.js       arranque del servicio
+  app.js          configuración de Express y manejo de errores
+  db.js           base de datos SQLite y datos de demostración
+  auth.js         middleware de sesión y roles, rutas de autenticación
+  tokens.js       firma y verificación de tokens JWT
+  util.js         validaciones y utilidades
+  routes/         definición de rutas y permisos por rol
+  controllers/    lógica de cada recurso (catálogo, carrito, pedidos, reportes y autenticación)
+```
+
+Las rutas solo asocian cada método y URL con una función del controlador; las validaciones, las consultas y las respuestas viven en `src/controllers`.
+
 ## Pruebas
 
 ```

@@ -1,25 +1,7 @@
-let jwt = require('jsonwebtoken');
-let bcrypt = require('bcryptjs');
 let express = require('express');
 let { ErrorApi } = require('./util');
-
-function firmar(usuario, secreto) {
-  let datos = { sub: String(usuario.id), rol: usuario.rol };
-  return {
-    access: jwt.sign({ ...datos, tipo: 'access' }, secreto, { expiresIn: '15m' }),
-    refresh: jwt.sign({ ...datos, tipo: 'refresh' }, secreto, { expiresIn: '7d' })
-  };
-}
-
-function verificar(token, secreto, tipo) {
-  try {
-    let datos = jwt.verify(token, secreto, { algorithms: ['HS256'] });
-    if (datos.tipo === tipo) return datos;
-  } catch {
-    throw new ErrorApi(401, 'Token ausente, inválido o vencido');
-  }
-  throw new ErrorApi(401, 'Token ausente, inválido o vencido');
-}
+let { verificar } = require('./tokens');
+let { controladorAuth } = require('./controllers/authController');
 
 function requiereSesion(secreto) {
   return (req, res, next) => {
@@ -38,20 +20,10 @@ let requiereRol = (rol) => (req, res, next) => {
 
 function rutasAuth(db, secreto) {
   let router = express.Router();
+  let controlador = controladorAuth(db, secreto);
 
-  router.post('/token', (req, res) => {
-    let { usuario, password } = req.body || {};
-    let fila = typeof usuario === 'string' ? db.prepare('SELECT * FROM usuarios WHERE usuario = ?').get(usuario) : null;
-    if (!fila || typeof password !== 'string' || !bcrypt.compareSync(password, fila.clave)) {
-      throw new ErrorApi(401, 'Usuario o contraseña incorrectos');
-    }
-    res.json(firmar(fila, secreto));
-  });
-
-  router.post('/token/refresh', (req, res) => {
-    let datos = verificar((req.body || {}).refresh, secreto, 'refresh');
-    res.json({ access: firmar({ id: datos.sub, rol: datos.rol }, secreto).access });
-  });
+  router.post('/token', controlador.iniciarSesion);
+  router.post('/token/refresh', controlador.renovar);
 
   return router;
 }
